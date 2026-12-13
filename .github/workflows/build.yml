@@ -1,0 +1,29 @@
+name: Build WaveForge (Windows + instalador)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar
+        run: cmake -B build -A x64
+
+      - name: Compilar
+        run: cmake --build build --config Release --target WaveForge
+
+      - name: Instalador Inno Setup
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\WaveForge.iss
+
+      - name: Subir instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: WaveForge-Installer
+          path: dist/WaveForge-Installer.exe
